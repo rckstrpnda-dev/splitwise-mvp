@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "MVP Splitwise API",
+    "_postman_id": "mvp-splitwise-collection",
+    "description": "API collection for the MVP Splitwise expense-sharing application. Pass x-user-id header on all protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "userId", "value": "", "type": "string", "description": "Set this to the ID of the user you want to act as." }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice_new@example.com\",\n  \"defaultCurrency\": \"EUR\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+          }
+        },
+        {
+          "name": "Delete My Account",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        {
+          "name": "Create Expense",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dinner at Restaurant\",\n  \"amount\": 120.00,\n  \"currency\": \"USD\",\n  \"date\": \"2026-05-15T18:00:00.000Z\",\n  \"splits\": [\n    { \"userId\": \"<creator-user-id>\", \"percentage\": 50 },\n    { \"userId\": \"<other-user-id>\", \"percentage\": 50 }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/expenses", "host": ["{{baseUrl}}"], "path": ["expenses"] }
+          }
+        },
+        {
+          "name": "List My Expenses",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": { "raw": "{{baseUrl}}/expenses", "host": ["{{baseUrl}}"], "path": ["expenses"] }
+          }
+        },
+        {
+          "name": "Get Expense by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": { "raw": "{{baseUrl}}/expenses/<expense-id>", "host": ["{{baseUrl}}"], "path": ["expenses", "<expense-id>"] }
+          }
+        },
+        {
+          "name": "Update Expense",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Dinner\",\n  \"amount\": 150.00,\n  \"currency\": \"USD\",\n  \"date\": \"2026-05-15T19:00:00.000Z\",\n  \"splits\": [\n    { \"userId\": \"<creator-user-id>\", \"percentage\": 60 },\n    { \"userId\": \"<other-user-id>\", \"percentage\": 40 }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/expenses/<expense-id>", "host": ["{{baseUrl}}"], "path": ["expenses", "<expense-id>"] }
+          }
+        },
+        {
+          "name": "Delete Expense",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": { "raw": "{{baseUrl}}/expenses/<expense-id>", "host": ["{{baseUrl}}"], "path": ["expenses", "<expense-id>"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Balances",
+      "item": [
+        {
+          "name": "Get My Balances",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{userId}}" }],
+            "url": { "raw": "{{baseUrl}}/balances", "host": ["{{baseUrl}}"], "path": ["balances"] }
+          }
+        }
+      ]
+    }
+  ]
+}

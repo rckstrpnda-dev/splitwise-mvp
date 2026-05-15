@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Currency {
+  USD
+  GBP
+  INR
+  AED
+  EUR
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  defaultCurrency Currency  @default(USD)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // relations
+  createdExpenses Expense[]      @relation("CreatedExpenses")
+  splits          ExpenseSplit[]
+}
+
+model Expense {
+  id          String    @id @default(cuid())
+  name        String
+  amount      Decimal   @db.Decimal(12, 2)
+  currency    Currency
+  date        DateTime
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  // relations
+  createdBy   User           @relation("CreatedExpenses", fields: [createdById], references: [id], onDelete: Cascade)
+  splits      ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  id         String   @id @default(cuid())
+  expenseId  String
+  userId     String
+  percentage Decimal  @db.Decimal(5, 2)  // e.g. 33.33
+  amount     Decimal  @db.Decimal(12, 2) // computed: expense.amount * percentage / 100
+  settled    Boolean  @default(false)
+  settledAt  DateTime?
+
+  // relations
+  expense    Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, userId])
+}
